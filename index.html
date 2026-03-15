@@ -6,79 +6,51 @@
     <title>لـ زوزو ❤️</title>
     <style>
         body {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background: #ffafbd;
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-            transition: background 0.5s;
+            margin: 0; padding: 0; display: flex; justify-content: center; align-items: center;
+            height: 100vh; background: #2c3e50; font-family: 'Arial', sans-serif; overflow: hidden;
+            transition: background 0.2s; position: relative;
         }
 
+        /* تأثير المطر */
+        .rain {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://i.imgur.com/8SFE9id.png'); /* صورة شفافة للمطر */
+            animation: rain 0.3s linear infinite; pointer-events: none; z-index: 1;
+        }
+        @keyframes rain { 0% { background-position: 0 0; } 100% { background-position: 20% 100%; } }
+
         .container {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            text-align: center;
-            max-width: 400px;
-            width: 90%;
-            z-index: 10;
+            background: rgba(255, 255, 255, 0.85); padding: 40px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center;
+            max-width: 400px; width: 90%; z-index: 10; backdrop-filter: blur(5px);
         }
 
         h1 { color: #d63384; margin-bottom: 20px; font-size: 24px; }
-        
-        .btn-group {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 20px;
-            position: relative;
-        }
-
-        button {
-            padding: 10px 30px;
-            font-size: 18px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
+        .btn-group { display: flex; justify-content: center; gap: 20px; margin-top: 20px; position: relative; }
+        button { padding: 10px 30px; font-size: 18px; border: none; border-radius: 10px; cursor: pointer; transition: 0.3s; }
         .btn-yes { background-color: #28a745; color: white; }
         .btn-no { background-color: #dc3545; color: white; }
 
-        #no-run { position: relative; }
-
-        /* الشاشة المرعبة */
+        /* شاشة الرعب */
         .scary-bg {
             background: black !important;
-            background-image: url('https://i.imgur.com/vHdfy3B.jpg') !important; /* صورة مرعبة */
-            background-size: cover !important;
-            background-position: center !important;
+            background-image: url('https://i.imgur.com/S6eMh6C.jpeg') !important; /* صورتك المرعبة */
+            background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important;
         }
-
-        #countdown {
-            font-size: 100px;
-            color: red;
-            font-weight: bold;
-            display: none;
-        }
-
+        #countdown { font-size: 120px; color: red; font-weight: bold; display: none; z-index: 100; position: absolute; }
         .hidden { display: none; }
-
-        .final-text {
-            color: #d63384;
-            line-height: 1.6;
-            font-size: 22px;
-            font-weight: bold;
-        }
+        
+        /* قلوب النهاية */
+        .heart { position: absolute; font-size: 25px; color: red; animation: fly 2s linear forwards; pointer-events: none; z-index: 20; }
+        @keyframes fly { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-500px) scale(1.5); opacity: 0; } }
+        #final-btn { cursor: pointer; color: #d63384; font-size: 30px; font-weight: bold; text-decoration: underline; }
     </style>
 </head>
 <body>
+
+    <div class="rain"></div>
+
+    <audio id="scary-sound" src="https://www.myinstants.com/media/sounds/screamer_1.mp3"></audio>
 
     <div id="step1" class="container">
         <h1>انتي زوزو؟</h1>
@@ -104,9 +76,8 @@
     </div>
 
     <div id="step4" class="container hidden">
-        <div class="final-text">
-            حتى انا احبج يا عمري يا حياتي انتي يا كوني ❤️🌹
-        </div>
+        <div id="final-btn" onclick="createHearts(event)">أحبك ❤️</div>
+        <p style="color: #555; margin-top: 15px;">حتى انا احبج يا عمري يا حياتي انتي يا كوني</p>
     </div>
 
     <div id="countdown">5</div>
@@ -117,33 +88,48 @@
             document.getElementById('step' + step).classList.remove('hidden');
         }
 
-        // حركة الهروب لزر لا
         function runAway() {
             const btn = document.getElementById('no-run');
-            const x = Math.random() * (window.innerWidth - btn.clientWidth - 50);
-            const y = Math.random() * (window.innerHeight - btn.clientHeight - 50);
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
             btn.style.position = 'fixed';
             btn.style.left = x + 'px';
             btn.style.top = y + 'px';
         }
 
-        // الوضع المرعب
         function scaryMode() {
-            document.getElementById('step1').style.display = 'none';
+            document.querySelectorAll('.container, .rain').forEach(el => el.style.display = 'none');
             document.body.classList.add('scary-bg');
+            
+            const sound = document.getElementById('scary-sound');
+            sound.volume = 1.0; // أعلى صوت
+            sound.play();
+
             const counterDiv = document.getElementById('countdown');
             counterDiv.style.display = 'block';
-            
             let count = 5;
             const interval = setInterval(() => {
                 count--;
                 counterDiv.innerText = count;
                 if (count <= 0) {
                     clearInterval(interval);
-                    window.location.href = "https://www.google.com"; // يطردهم لقوقل
+                    window.location.href = "https://www.google.com";
                 }
             }, 1000);
+        }
+
+        function createHearts(e) {
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('heart');
+                heart.style.left = (e.clientX + (Math.random() * 100 - 50)) + 'px';
+                heart.style.top = e.clientY + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
         }
     </script>
 </body>
 </html>
+
